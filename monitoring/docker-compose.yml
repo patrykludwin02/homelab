@@ -55,11 +55,14 @@ services:
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - dozzle_data:/data
+      - ./dozzle:/data
     ports:
       - "${BIND_IP:-0.0.0.0}:8888:8080"
     environment:
       - DOZZLE_NO_ANALYTICS=true
+      - DOZZLE_AUTH_PROVIDER=simple
+      - DOZZLE_ENABLE_ACTIONS=true
+      - DOZZLE_ENABLE_SHELL=true
     networks:
       - homelab_net
 

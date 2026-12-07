@@ -1,0 +1,18 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://vault.pludwin.pl"
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "false"
+      TZ: Europe/Warsaw
+    volumes:
+      - ./data:/data
+    networks:
+      - homelab_net
+
+networks:
+  homelab_net:
+    external: true

@@ -9,13 +9,13 @@
 # jeśli backup się nie udał.
 set -euo pipefail
 
-SOURCE_DIR="${SOURCE_DIR:-/home/homelab/homelab}"
+SOURCE_DIR="${SOURCE_DIR:-/home/pludwin/homelab}"
 SD_MOUNT="${SD_MOUNT:-/mnt/karta_sd}"
 BACKUP_DIR="${BACKUP_DIR:-$SD_MOUNT/backupy}"
 PHOTOS_BACKUP_DIR="${PHOTOS_BACKUP_DIR:-$SD_MOUNT/immich_library}"
 DB_CONTAINER="${DB_CONTAINER:-immich_postgres}"
 DOCKER_VOLUMES="${DOCKER_VOLUMES:-portainer_portainer_data}"
-RETENTION_DAYS="${RETENTION_DAYS:-30}"
+RETENTION_DAYS="${RETENTION_DAYS:-7}"
 
 DATE=$(date +"%Y-%m-%d_%H-%M")
 ARCHIVE="$BACKUP_DIR/homelab_config_$DATE.tar.gz"
@@ -60,6 +60,19 @@ DATA_ROOT="$(env_value "$MEDIA_ENV" DATA_ROOT)"
 abs_path() { case "$2" in ""|/*) echo "$2" ;; *) echo "$SOURCE_DIR/$1/${2#./}" ;; esac; }
 UPLOAD_LOCATION="$(abs_path immich "$UPLOAD_LOCATION")"
 DB_DATA_LOCATION="$(abs_path immich "$DB_DATA_LOCATION")"
+
+# --- 1a. Zrzut bazy Vaultwarden --------------------------------------------
+VW_DB="$SOURCE_DIR/vaultwarden/data/db.sqlite3"
+VW_DUMP="$SOURCE_DIR/vaultwarden/db-backup.sqlite3"
+if [ -f "$VW_DB" ]; then
+    command -v sqlite3 >/dev/null || die "brak sqlite3 (sudo apt install sqlite3)"
+    log "Zrzut bazy Vaultwarden"
+    rm -f "$VW_DUMP.tmp"
+    sqlite3 "$VW_DB" ".backup '$VW_DUMP.tmp'"
+    [ -s "$VW_DUMP.tmp" ] || die "zrzut Vaultwardena jest pusty"
+    mv "$VW_DUMP.tmp" "$VW_DUMP"
+    chmod 600 "$VW_DUMP"
+fi
 
 # --- 1. Zrzut bazy Immich --------------------------------------------------
 log "Zrzut bazy Immich ($DB_CONTAINER)"

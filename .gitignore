@@ -41,3 +41,5 @@
 Thumbs.db
 .vscode/
 .idea/
+/home/pludwin/homelab/scripts/docker-prune.log
+monitoring/dozzle/
